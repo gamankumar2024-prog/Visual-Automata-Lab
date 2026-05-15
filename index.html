@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automata Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #10101a;
+  --bg3: #16162a;
+  --surface: #1c1c30;
+  --surface2: #242438;
+  --border: #2e2e50;
+  --border2: #3d3d66;
+  --accent: #7c6bff;
+  --accent2: #a08bff;
+  --accent3: #5a4be8;
+  --cyan: #00e5ff;
+  --green: #00ff9d;
+  --amber: #ffc13d;
+  --red: #ff4f6b;
+  --pink: #ff70c4;
+  --text: #e8e8f5;
+  --text2: #9595b8;
+  --text3: #5a5a80;
+  --r: 10px;
+  --r2: 16px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ─── HEADER ─── */
+header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  z-index: 100;
+  flex-shrink: 0;
+}
+.logo {
+  font-size: 18px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent2), var(--cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.5px;
+}
+.logo-sub { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; font-weight: 400; margin-top: 1px; }
+.header-sep { width: 1px; height: 32px; background: var(--border); }
+nav { display: flex; gap: 4px; }
+.tab {
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+  color: var(--text2);
+  border: none;
+  background: transparent;
+  font-family: 'Syne', sans-serif;
+}
+.tab:hover { background: var(--surface); color: var(--text); }
+.tab.active { background: var(--accent); color: #fff; }
+.header-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.badge {
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  border: 1px solid;
+}
+.badge-nfa { color: var(--amber); border-color: var(--amber); background: #ffc13d18; }
+.badge-dfa { color: var(--cyan); border-color: var(--cyan); background: #00e5ff18; }
+.badge-pda { color: var(--pink); border-color: var(--pink); background: #ff70c418; }
+
+/* ─── LAYOUT ─── */
+.app-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+.panel { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+.panel.active { display: flex; }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: 260px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.sidebar-section {
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+.btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .18s;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  width: 100%;
+  font-family: 'Syne', sans-serif;
+  margin-bottom: 5px;
+}
+.btn:hover { background: var(--surface2); border-color: var(--border2); transform: translateY(-1px); }
+.btn-primary { background: var(--accent); border-color: var(--accent3); color: #fff; }
+.btn-primary:hover { background: var(--accent2); }
+.btn-success { background: #00ff9d18; border-color: var(--green); color: var(--green); }
+.btn-success:hover { background: #00ff9d28; }
+.btn-warn { background: #ffc13d18; border-color: var(--amber); color: var(--amber); }
+.btn-warn:hover { background: #ffc13d28; }
+.btn-danger { background: #ff4f6b18; border-color: var(--red); color: var(--red); }
+.btn-danger:hover { background: #ff4f6b28; }
+.icon { font-size: 15px; line-height: 1; }
+
+.sidebar-scroll { flex: 1; overflow-y: auto; padding: 14px; }
+.sidebar-scroll::-webkit-scrollbar { width: 4px; }
+.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* input field */
+.field-label { font-size: 11px; font-weight: 600; color: var(--text2); margin-bottom: 5px; letter-spacing: .5px; }
+.field-input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  outline: none;
+  transition: border .18s;
+  margin-bottom: 12px;
+}
+.field-input:focus { border-color: var(--accent); }
+
+/* State/Transition list */
+.item-list { display: flex; flex-direction: column; gap: 5px; }
+.item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.item-row .item-del {
+  background: none;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0 2px;
+  transition: color .15s;
+  line-height: 1;
+}
+.item-row .item-del:hover { color: var(--red); }
+.state-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.chip-start { background: #00ff9d18; color: var(--green); }
+.chip-accept { background: #7c6bff20; color: var(--accent2); }
+.chip-both { background: linear-gradient(135deg,#00ff9d18,#7c6bff20); color: var(--accent2); }
+
+/* ─── CANVAS AREA ─── */
+.canvas-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.canvas-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.tool-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .18s;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  font-family: 'Syne', sans-serif;
+}
+.tool-btn:hover { color: var(--text); background: var(--surface2); }
+.tool-btn.active { background: var(--accent); border-color: var(--accent3); color: #fff; }
+.canvas-sep { width: 1px; height: 22px; background: var(--border); }
+.zoom-info { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; margin-left: auto; }
+
+svg#automaton-canvas {
+  flex: 1;
+  cursor: crosshair;
+  background: radial-gradient(circle at 50% 40%, #14143a 0%, var(--bg) 70%);
+}
+svg#automaton-canvas.mode-select { cursor: default; }
+svg#automaton-canvas.mode-state { cursor: crosshair; }
+svg#automaton-canvas.mode-trans { cursor: cell; }
+svg#automaton-canvas.mode-delete { cursor: not-allowed; }
+
+/* Canvas grid */
+.grid-line { stroke: #ffffff05; stroke-width: 1; }
+
+/* State circles */
+.state-group { cursor: pointer; }
+.state-outer { stroke-width: 2; transition: filter .2s; }
+.state-group:hover .state-outer { filter: drop-shadow(0 0 8px var(--accent)); }
+.state-inner { stroke-width: 1.5; fill: none; }
+.state-label { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; pointer-events: none; }
+.state-type-dot { font-size: 9px; pointer-events: none; }
+
+/* Arrows */
+.trans-group { cursor: pointer; }
+.trans-arrow { stroke-width: 2; fill: none; marker-end: url(#arrowhead); transition: stroke .2s; }
+.trans-label-bg { rx: 4; ry: 4; }
+.trans-label { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; pointer-events: none; }
+.start-arrow { stroke: var(--green); stroke-width: 2; fill: none; marker-end: url(#arrowhead-green); }
+
+/* selected/highlighted */
+.selected .state-outer { stroke: var(--accent2) !important; filter: drop-shadow(0 0 10px var(--accent)); }
+.highlighted .state-outer { stroke: var(--amber) !important; filter: drop-shadow(0 0 12px var(--amber)); }
+.current .state-outer { stroke: var(--cyan) !important; filter: drop-shadow(0 0 14px var(--cyan)); }
+.accept-glow .state-outer { filter: drop-shadow(0 0 14px var(--green)); }
+
+/* ─── RESULT PANEL ─── */
+.result-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+  min-height: 44px;
+}
+.result-badge {
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+}
+.result-accept { background: #00ff9d22; border: 1px solid var(--green); color: var(--green); }
+.result-reject { background: #ff4f6b22; border: 1px solid var(--red); color: var(--red); }
+.result-info { background: #7c6bff22; border: 1px solid var(--accent); color: var(--accent2); }
+.result-text { font-size: 13px; color: var(--text2); font-family: 'JetBrains Mono', monospace; }
+
+/* Step trace */
+.trace-wrap {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0 4px;
+}
+.trace-char {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  transition: all .25s;
+}
+.trace-char.active { background: var(--accent); border-color: var(--accent2); color: #fff; transform: scale(1.15); }
+.trace-char.done { background: #00ff9d22; border-color: var(--green); color: var(--green); }
+.trace-char.fail { background: #ff4f6b22; border-color: var(--red); color: var(--red); }
+
+/* ─── TRANSITION TABLE ─── */
+.ttable-wrap {
+  overflow: auto;
+  flex: 1;
+  padding: 16px;
+  background: var(--bg);
+}
+.ttable {
+  border-collapse: collapse;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  width: 100%;
+}
+.ttable th, .ttable td {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+.ttable th {
+  background: var(--surface);
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .5px;
+}
+.ttable td { background: var(--bg2); color: var(--text); }
+.ttable tr:hover td { background: var(--surface); }
+.ttable .start-row td:first-child { color: var(--green); font-weight: 700; }
+.ttable .accept-row td:first-child { color: var(--accent2); font-weight: 700; }
+.ttable .dead { color: var(--text3); }
+
+/* ─── PDA PANEL ─── */
+.pda-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+.stack-viz {
+  width: 180px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  flex-shrink: 0;
+}
+.stack-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 12px;
+}
+.stack-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  overflow-y: auto;
+  padding: 4px;
+}
+.stack-cell {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--accent2);
+  transition: all .3s cubic-bezier(0.34,1.56,0.64,1);
+  animation: stackPush .3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.stack-cell.top {
+  background: var(--accent);
+  border-color: var(--accent2);
+  color: #fff;
+  box-shadow: 0 0 16px #7c6bff44;
+}
+.stack-cell.bottom {
+  background: var(--bg3);
+  color: var(--text3);
+}
+.stack-empty { color: var(--text3); font-size: 12px; text-align: center; padding: 20px 0; font-family: 'JetBrains Mono', monospace; }
+@keyframes stackPush {
+  from { transform: translateY(-20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.pda-input-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.pda-history {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.history-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  animation: fadeIn .2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; } }
+.step-num { color: var(--text3); min-width: 24px; }
+.step-state { color: var(--accent2); font-weight: 700; }
+.step-input { color: var(--cyan); }
+.step-stack { color: var(--text2); }
+.step-arrow { color: var(--text3); }
+
+/* ─── MINIMIZATION ─── */
+.min-output {
+  padding: 16px;
+  overflow-y: auto;
+  flex: 1;
+}
+.partition-step {
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.partition-header {
+  padding: 8px 14px;
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text2);
+  font-family: 'JetBrains Mono', monospace;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.partition-body {
+  padding: 12px 14px;
+  background: var(--bg2);
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text);
+  line-height: 1.8;
+}
+.partition-set {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: var(--accent3);
+  color: var(--accent2);
+  border: 1px solid var(--accent);
+  font-size: 11px;
+  margin: 2px;
+}
+
+/* ─── MODAL ─── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: #0a0a0f99;
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r2);
+  padding: 24px;
+  width: 380px;
+  transform: translateY(12px);
+  transition: transform .2s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-title { font-size: 16px; font-weight: 800; margin-bottom: 16px; }
+.modal-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: flex-end; }
+.modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+
+/* Tooltip */
+.tooltip {
+  position: absolute;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--text2);
+  pointer-events: none;
+  z-index: 200;
+  white-space: nowrap;
+  transform: translate(-50%, -100%) translateY(-8px);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* scrollbar global */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* responsive canvas text */
+.canvas-hint {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  fill: var(--text3);
+  pointer-events: none;
+  user-select: none;
+}
+
+.nfa-eps { color: var(--pink); font-style: italic; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Automata Lab</div>
+    <div class="logo-sub">Visual Compiler Toolkit v2.0</div>
+  </div>
+  <div class="header-sep"></div>
+  <nav>
+    <button class="tab active" onclick="switchPanel('draw')">✏️ Draw</button>
+    <button class="tab" onclick="switchPanel('convert')">⚡ NFA→DFA</button>
+    <button class="tab" onclick="switchPanel('minimize')">🔬 Minimize</button>
+    <button class="tab" onclick="switchPanel('test')">▶ Test</button>
+    <button class="tab" onclick="switchPanel('pda')">📚 PDA</button>
+    <button class="tab" onclick="switchPanel('table')">📋 Table</button>
+  </nav>
+  <div class="header-right">
+    <span class="badge badge-nfa" id="type-badge">NFA</span>
+    <span style="font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace" id="counts-badge">0 states · 0 transitions</span>
+  </div>
+</header>
+
+<div class="app-body">
+
+  <!-- ═══════════ DRAW PANEL ═══════════ -->
+  <div class="panel active" id="panel-draw" style="flex-direction:row">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Mode</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+          <button class="tool-btn active" id="mode-select" onclick="setMode('select')">↖ Select</button>
+          <button class="tool-btn" id="mode-state" onclick="setMode('state')">⊙ State</button>
+          <button class="tool-btn" id="mode-trans" onclick="setMode('trans')">→ Trans</button>
+          <button class="tool-btn" id="mode-delete" onclick="setMode('delete')">✕ Delete</button>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Actions</div>
+        <button class="btn btn-success" onclick="openAddTransModal()">＋ Add Transition</button>
+        <button class="btn btn-warn" onclick="loadExample('dfa')">📂 Load DFA Example</button>
+        <button class="btn btn-warn" onclick="loadExample('nfa')">📂 Load NFA Example</button>
+        <button class="btn btn-danger" onclick="clearAll()">🗑 Clear All</button>
+      </div>
+      <div class="sidebar-scroll">
+        <div class="sidebar-label">States</div>
+        <div class="item-list" id="state-list"></div>
+        <br>
+        <div class="sidebar-label">Transitions</div>
+        <div class="item-list" id="trans-list"></div>
+        <br>
+        <div class="sidebar-label">Alphabet</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px" id="alphabet-display"></div>
+        <br>
+        <div style="font-size:11px;color:var(--text3);line-height:1.6;font-family:'JetBrains Mono',monospace;padding:8px;background:var(--bg3);border-radius:8px;border:1px solid var(--border)">
+          <b style="color:var(--text2)">Tips:</b><br>
+          • State mode: click canvas<br>
+          • Trans mode: click src→dst<br>
+          • Select: drag to move<br>
+          • Double-click: toggle accept<br>
+          • Right-click: set start
+        </div>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="draw-canvas-wrap">
+      <div class="canvas-toolbar">
+        <button class="tool-btn active" id="mode-btn-select" onclick="setMode('select')">↖ Select</button>
+        <button class="tool-btn" id="mode-btn-state" onclick="setMode('state')">⊙ Add State</button>
+        <button class="tool-btn" id="mode-btn-trans" onclick="setMode('trans')">→ Transition</button>
+        <button class="tool-btn" id="mode-btn-delete" onclick="setMode('delete')">✕ Delete</button>
+        <div class="canvas-sep"></div>
+        <button class="tool-btn" onclick="autoLayout()">⚡ Auto Layout</button>
+        <button class="tool-btn" onclick="fitView()">⊞ Fit View</button>
+        <span class="zoom-info" id="zoom-info">100%</span>
+      </div>
+      <svg id="automaton-canvas" class="mode-select">
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#7c6bff"/>
+          </marker>
+          <marker id="arrowhead-green" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#00ff9d"/>
+          </marker>
+          <marker id="arrowhead-amber" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#ffc13d"/>
+          </marker>
+          <marker id="arrowhead-cyan" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#00e5ff"/>
+          </marker>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+          </filter>
+        </defs>
+        <!-- Grid pattern drawn dynamically -->
+        <g id="grid-layer"></g>
+        <g id="trans-layer"></g>
+        <g id="state-layer"></g>
+        <text id="canvas-hint" class="canvas-hint" x="50%" y="50%" text-anchor="middle" dy="0">
+          Click "⊙ Add State" then click on canvas to create states
+        </text>
+      </svg>
+      <div class="result-bar" id="result-bar" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ NFA→DFA PANEL ═══════════ -->
+  <div class="panel" id="panel-convert" style="flex-direction:row">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Subset Construction</div>
+        <button class="btn btn-primary" onclick="runNFAtoDFA()">⚡ Convert NFA → DFA</button>
+        <button class="btn" onclick="loadExampleNFA()">📂 Load NFA Example</button>
+        <button class="btn btn-danger" onclick="clearDFAResult()">🗑 Clear Result</button>
+      </div>
+      <div class="sidebar-scroll">
+        <div class="sidebar-label">ε-Closure Steps</div>
+        <div id="eps-closure-log" style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text2);line-height:2"></div>
+        <br>
+        <div class="sidebar-label">New DFA States</div>
+        <div id="dfa-states-log" class="item-list"></div>
+      </div>
+    </div>
+    <div class="canvas-wrap">
+      <div class="canvas-toolbar">
+        <span style="font-size:13px;font-weight:700;color:var(--text2)">Original NFA</span>
+        <div class="canvas-sep"></div>
+        <span style="font-size:13px;font-weight:700;color:var(--cyan)">Resulting DFA</span>
+        <div class="canvas-sep"></div>
+        <span class="zoom-info" id="convert-info">Draw NFA in the Draw tab first</span>
+      </div>
+      <div style="display:flex;flex:1;overflow:hidden">
+        <svg id="nfa-canvas" style="flex:1;background:radial-gradient(circle,#14143a,var(--bg))">
+          <defs>
+            <marker id="arr2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#7c6bff"/>
+            </marker>
+            <marker id="arr2-g" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#00ff9d"/>
+            </marker>
+          </defs>
+          <g id="nfa-trans-layer"></g>
+          <g id="nfa-state-layer"></g>
+          <text class="canvas-hint" x="50%" y="50%" text-anchor="middle">NFA appears here</text>
+        </svg>
+        <div style="width:1px;background:var(--border)"></div>
+        <svg id="dfa-canvas" style="flex:1;background:radial-gradient(circle,#0a1a2a,var(--bg))">
+          <defs>
+            <marker id="arr3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#00e5ff"/>
+            </marker>
+            <marker id="arr3-g" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#00ff9d"/>
+            </marker>
+          </defs>
+          <g id="dfa-trans-layer"></g>
+          <g id="dfa-state-layer"></g>
+          <text class="canvas-hint" x="50%" y="50%" text-anchor="middle">Converted DFA appears here</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ MINIMIZE PANEL ═══════════ -->
+  <div class="panel" id="panel-minimize" style="flex-direction:row">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Minimization (Table Filling)</div>
+        <button class="btn btn-primary" onclick="runMinimize()">🔬 Minimize DFA</button>
+        <button class="btn btn-warn" onclick="loadExample('dfa')">📂 Load DFA Example</button>
+      </div>
+      <div class="sidebar-scroll" id="min-side-info">
+        <div style="font-size:12px;color:var(--text2);line-height:1.7;font-family:'JetBrains Mono',monospace">
+          Uses Myhill-Nerode table-filling algorithm to find equivalent states.<br><br>
+          Run after drawing a DFA.
+        </div>
+      </div>
+    </div>
+    <div class="canvas-wrap">
+      <div class="canvas-toolbar">
+        <span style="font-size:13px;font-weight:700;color:var(--text2)">Minimization Walkthrough</span>
+        <span class="zoom-info" id="min-info"></span>
+      </div>
+      <div class="min-output" id="min-output">
+        <div style="color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:13px;padding:40px 0;text-align:center">
+          Load a DFA in the Draw tab, then click Minimize DFA
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ TEST PANEL ═══════════ -->
+  <div class="panel" id="panel-test" style="flex-direction:row">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Test String</div>
+        <div class="field-label">Input String</div>
+        <input class="field-input" id="test-input" placeholder="e.g. 0110" onkeydown="if(e.key==='Enter')testString()">
+        <button class="btn btn-primary" onclick="testString()">▶ Test</button>
+        <button class="btn" onclick="stepTest()">⏭ Step-by-Step</button>
+        <button class="btn" onclick="stopTest()">⏹ Stop</button>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Batch Test</div>
+        <textarea class="field-input" id="batch-input" rows="5" placeholder="0110&#10;1010&#10;ε&#10;00110011" style="resize:none"></textarea>
+        <button class="btn" onclick="batchTest()">▶ Test All</button>
+      </div>
+      <div class="sidebar-scroll" id="batch-results"></div>
+    </div>
+    <div class="canvas-wrap">
+      <div class="canvas-toolbar">
+        <span style="font-size:13px;font-weight:700;color:var(--text2)">String Simulation</span>
+        <div class="canvas-sep"></div>
+        <div class="trace-wrap" id="trace-display"></div>
+        <span class="zoom-info" id="test-status"></span>
+      </div>
+      <svg id="test-canvas" style="flex:1;background:radial-gradient(circle,#14143a,var(--bg))">
+        <defs>
+          <marker id="arr4" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#7c6bff"/>
+          </marker>
+          <marker id="arr4-g" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#00ff9d"/>
+          </marker>
+          <marker id="arr4-a" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#ffc13d"/>
+          </marker>
+        </defs>
+        <g id="test-trans-layer"></g>
+        <g id="test-state-layer"></g>
+        <text class="canvas-hint" x="50%" y="50%" text-anchor="middle">Automaton renders here during testing</text>
+      </svg>
+      <div class="result-bar" id="test-result-bar">
+        <span class="result-badge result-info">READY</span>
+        <span class="result-text">Enter a string and press Test to simulate</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ PDA PANEL ═══════════ -->
+  <div class="panel" id="panel-pda" style="flex-direction:column">
+    <div style="display:flex;flex-direction:row;flex:1;overflow:hidden">
+      <div class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-label">PDA Configuration</div>
+          <button class="btn btn-warn" onclick="loadPDAExample('balanced')">📂 Balanced Parentheses</button>
+          <button class="btn btn-warn" onclick="loadPDAExample('palindrome')">📂 Even Palindrome</button>
+          <button class="btn btn-warn" onclick="loadPDAExample('anbn')">📂 aⁿbⁿ Language</button>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-label">Test PDA</div>
+          <div class="field-label">Input String</div>
+          <input class="field-input" id="pda-input" placeholder="e.g. (())">
+          <button class="btn btn-primary" onclick="runPDA()">▶ Run PDA</button>
+          <button class="btn" onclick="stepPDA()">⏭ Next Step</button>
+          <button class="btn btn-danger" onclick="resetPDA()">↺ Reset</button>
+        </div>
+        <div class="sidebar-scroll">
+          <div class="sidebar-label">PDA Description</div>
+          <div id="pda-desc" style="font-size:11px;color:var(--text2);line-height:1.7;font-family:'JetBrains Mono',monospace">
+            Load an example to start.
+          </div>
+        </div>
+      </div>
+      <div class="pda-layout" style="flex:1">
+        <div class="stack-viz">
+          <div class="stack-title">Stack</div>
+          <div class="stack-container" id="pda-stack-display">
+            <div class="stack-empty">Empty</div>
+          </div>
+          <div style="padding-top:8px;font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;text-align:center">
+            ↑ top of stack
+          </div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+          <div class="pda-input-section">
+            <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3)">Input Tape</div>
+            <div class="trace-wrap" id="pda-tape" style="min-height:32px"></div>
+          </div>
+          <div style="display:flex;flex:1;overflow:hidden">
+            <svg id="pda-canvas" style="flex:1;background:radial-gradient(circle,#1a0a2a,var(--bg))">
+              <defs>
+                <marker id="arr5" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                  <polygon points="0 0, 10 3.5, 0 7" fill="#ff70c4"/>
+                </marker>
+                <marker id="arr5-g" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                  <polygon points="0 0, 10 3.5, 0 7" fill="#00ff9d"/>
+                </marker>
+              </defs>
+              <g id="pda-trans-layer"></g>
+              <g id="pda-state-layer"></g>
+              <text class="canvas-hint" x="50%" y="50%" text-anchor="middle">PDA visualization</text>
+            </svg>
+            <div style="width:220px;background:var(--bg2);border-left:1px solid var(--border);overflow:hidden;display:flex;flex-direction:column">
+              <div style="padding:10px 14px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border)">Computation History</div>
+              <div class="pda-history" id="pda-history"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="result-bar" id="pda-result-bar">
+      <span class="result-badge result-info">IDLE</span>
+      <span class="result-text">Load a PDA example and enter an input string</span>
+    </div>
+  </div>
+
+  <!-- ═══════════ TABLE PANEL ═══════════ -->
+  <div class="panel" id="panel-table" style="flex-direction:row">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Transition Table</div>
+        <button class="btn btn-primary" onclick="generateTable()">📋 Generate Table</button>
+        <button class="btn" onclick="exportTable()">⬇ Export CSV</button>
+      </div>
+      <div class="sidebar-scroll">
+        <div class="sidebar-label">Table Info</div>
+        <div id="table-meta" style="font-size:11px;color:var(--text2);line-height:1.7;font-family:'JetBrains Mono',monospace">
+          No automaton loaded.
+        </div>
+      </div>
+    </div>
+    <div class="ttable-wrap" id="ttable-wrap">
+      <div style="color:var(--text3);font-family:'JetBrains Mono',monospace;font-size:13px;padding:40px 0;text-align:center">
+        Generate table to see the transition function
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL: Add Transition -->
+<div class="modal-overlay" id="modal-trans">
+  <div class="modal">
+    <div class="modal-title">Add Transition</div>
+    <div class="modal-row">
+      <div style="flex:1">
+        <div class="field-label">From State</div>
+        <select class="field-input" id="modal-from" style="margin-bottom:0"></select>
+      </div>
+      <div style="flex:1">
+        <div class="field-label">To State</div>
+        <select class="field-input" id="modal-to" style="margin-bottom:0"></select>
+      </div>
+    </div>
+    <div class="modal-row">
+      <div style="flex:1">
+        <div class="field-label">Symbol (ε for epsilon)</div>
+        <input class="field-input" id="modal-symbol" placeholder="0,1,ε" style="margin-bottom:0">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="addTransFromModal()">Add</button>
+      <button class="btn" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//   AUTOMATA ENGINE
+// ═══════════════════════════════════════════
+
+let states = []; // {id, name, x, y, isStart, isAccept}
+let transitions = []; // {id, from, to, symbol}
+let nextStateId = 0;
+let nextTransId = 0;
+let currentMode = 'select';
+let selectedState = null;
+let dragState = null;
+let dragOffset = { x: 0, y: 0 };
+let transSource = null;
+let viewBox = { x: 0, y: 0, w: 0, h: 0 };
+let isDraggingCanvas = false;
+let canvasDragStart = { x: 0, y: 0 };
+let panStart = { x: 0, y: 0 };
+const STATE_R = 28;
+
+// PDA state
+let pdaStates = [], pdaTransitions = [], pdaStack = [], pdaPos = 0, pdaInput = '', pdaCurrentState = null;
+let pdaHistory = [], pdaStepIndex = 0;
+
+// Test state
+let testStepIndex = 0, testInput = '', testPath = [], testTimer = null;
+
+// DFA result
+let dfaStates = [], dfaTransitions = [];
+
+function getCanvas(id) { return document.getElementById(id || 'automaton-canvas'); }
+
+// ─── Panel Switching ───
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name === 'test') renderTestCanvas();
+  if (name === 'convert') { renderMiniCanvas('nfa-state-layer', 'nfa-trans-layer', states, transitions, 'nfa-canvas', '#7c6bff', '#arr2', '#arr2-g'); }
+  if (name === 'table') generateTable();
+  if (name === 'pda' && pdaStates.length) renderPDACanvas();
+}
+
+// ─── Mode ───
+function setMode(m) {
+  currentMode = m;
+  transSource = null;
+  document.querySelectorAll('.tool-btn[id^="mode-btn-"]').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('mode-btn-' + m);
+  if (btn) btn.classList.add('active');
+  const c = getCanvas();
+  c.className = 'mode-' + m;
+  // highlight sidebar
+  document.querySelectorAll('[id^="mode-"]').forEach(b => {
+    if (b.id === 'mode-' + m) b.classList.add('active');
+    else b.classList.remove('active');
+  });
+}
+
+// ─── Canvas Init ───
+function initCanvas() {
+  const svg = getCanvas();
+  const rect = svg.getBoundingClientRect();
+  viewBox = { x: 0, y: 0, w: rect.width || 800, h: rect.height || 600 };
+  svg.setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`);
+  drawGrid();
+}
+window.addEventListener('load', () => {
+  initCanvas();
+  window.addEventListener('resize', initCanvas);
+});
+
+function drawGrid() {
+  const grid = document.getElementById('grid-layer');
+  grid.innerHTML = '';
+  const step = 40;
+  for (let x = 0; x <= viewBox.w; x += step) {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x); line.setAttribute('y1', 0);
+    line.setAttribute('x2', x); line.setAttribute('y2', viewBox.h);
+    line.setAttribute('class', 'grid-line');
+    grid.appendChild(line);
+  }
+  for (let y = 0; y <= viewBox.h; y += step) {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', 0); line.setAttribute('y1', y);
+    line.setAttribute('x2', viewBox.w); line.setAttribute('y2', y);
+    line.setAttribute('class', 'grid-line');
+    grid.appendChild(line);
+  }
+}
+
+// ─── SVG Mouse ───
+function getSVGPoint(svg, e) {
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX; pt.y = e.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse());
+}
+
+document.getElementById('automaton-canvas').addEventListener('mousedown', onCanvasMouseDown);
+document.getElementById('automaton-canvas').addEventListener('mousemove', onCanvasMouseMove);
+document.getElementById('automaton-canvas').addEventListener('mouseup', onCanvasMouseUp);
+document.getElementById('automaton-canvas').addEventListener('contextmenu', onCanvasRightClick);
+document.getElementById('automaton-canvas').addEventListener('dblclick', onCanvasDblClick);
+document.getElementById('automaton-canvas').addEventListener('wheel', onCanvasWheel, {passive:false});
+
+function onCanvasMouseDown(e) {
+  const svg = getCanvas();
+  const pt = getSVGPoint(svg, e);
+  if (e.button === 1 || (e.button === 0 && e.altKey)) {
+    isDraggingCanvas = true;
+    panStart = { x: e.clientX, y: e.clientY };
+    canvasDragStart = { x: viewBox.x, y: viewBox.y };
+    return;
+  }
+  const hit = getStateAt(pt.x, pt.y);
+  if (currentMode === 'state') {
+    if (!hit) addState(pt.x, pt.y);
+  } else if (currentMode === 'select') {
+    if (hit) { dragState = hit; dragOffset = {x: pt.x - hit.x, y: pt.y - hit.y}; selectState(hit); }
+    else { isDraggingCanvas = true; panStart = {x:e.clientX,y:e.clientY}; canvasDragStart = {x:viewBox.x,y:viewBox.y}; selectState(null); }
+  } else if (currentMode === 'trans') {
+    if (hit) {
+      if (!transSource) { transSource = hit; highlightState(hit, 'trans-src'); }
+      else { if (hit !== transSource || true) promptAndAddTrans(transSource, hit); transSource = null; clearHighlights(); }
+    }
+  } else if (currentMode === 'delete') {
+    if (hit) deleteState(hit);
+    else {
+      const t = getTransAt(pt.x, pt.y);
+      if (t) deleteTrans(t);
+    }
+  }
+}
+
+function onCanvasMouseMove(e) {
+  if (isDraggingCanvas) {
+    const dx = (e.clientX - panStart.x) * (viewBox.w / getCanvas().getBoundingClientRect().width);
+    const dy = (e.clientY - panStart.y) * (viewBox.h / getCanvas().getBoundingClientRect().height);
+    viewBox.x = canvasDragStart.x - dx;
+    viewBox.y = canvasDragStart.y - dy;
+    getCanvas().setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`);
+    return;
+  }
+  if (dragState) {
+    const pt = getSVGPoint(getCanvas(), e);
+    dragState.x = pt.x - dragOffset.x;
+    dragState.y = pt.y - dragOffset.y;
+    renderAll();
+  }
+  if (transSource && currentMode === 'trans') {
+    // ghost arrow
+  }
+}
+
+function onCanvasMouseUp(e) {
+  isDraggingCanvas = false;
+  dragState = null;
+}
+
+function onCanvasRightClick(e) {
+  e.preventDefault();
+  const pt = getSVGPoint(getCanvas(), e);
+  const hit = getStateAt(pt.x, pt.y);
+  if (hit) { setStartState(hit); }
+}
+
+function onCanvasDblClick(e) {
+  const pt = getSVGPoint(getCanvas(), e);
+  const hit = getStateAt(pt.x, pt.y);
+  if (hit) toggleAccept(hit);
+}
+
+function onCanvasWheel(e) {
+  e.preventDefault();
+  const scale = e.deltaY > 0 ? 1.1 : 0.9;
+  const pt = getSVGPoint(getCanvas(), e);
+  viewBox.w *= scale; viewBox.h *= scale;
+  viewBox.x = pt.x - (pt.x - viewBox.x) * scale;
+  viewBox.y = pt.y - (pt.y - viewBox.y) * scale;
+  getCanvas().setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`);
+  document.getElementById('zoom-info').textContent = Math.round(100 / scale) + '%';
+}
+
+// ─── State ops ───
+function addState(x, y, name) {
+  const id = nextStateId++;
+  const n = name || 'q' + id;
+  const s = { id, name: n, x, y, isStart: states.length === 0, isAccept: false };
+  states.push(s);
+  updateHint();
+  renderAll();
+  updateSidebar();
+  updateBadge();
+  return s;
+}
+
+function deleteState(s) {
+  states = states.filter(st => st.id !== s.id);
+  transitions = transitions.filter(t => t.from !== s.id && t.to !== s.id);
+  if (states.length && !states.find(st => st.isStart)) states[0].isStart = true;
+  renderAll(); updateSidebar(); updateBadge();
+}
+
+function deleteTrans(t) {
+  transitions = transitions.filter(tr => tr.id !== t.id);
+  renderAll(); updateSidebar(); updateBadge();
+}
+
+function setStartState(s) {
+  states.forEach(st => st.isStart = false);
+  s.isStart = true;
+  renderAll(); updateSidebar();
+}
+
+function toggleAccept(s) {
+  s.isAccept = !s.isAccept;
+  renderAll(); updateSidebar(); updateBadge();
+}
+
+function selectState(s) {
+  selectedState = s;
+  renderAll();
+}
+
+function clearHighlights() { renderAll(); }
+
+function highlightState(s, cls) {
+  const el = document.querySelector(`[data-state-id="${s.id}"]`);
+  if (el) el.classList.add(cls);
+}
+
+function getStateAt(x, y) {
+  return states.find(s => Math.hypot(s.x - x, s.y - y) < STATE_R + 4);
+}
+
+function getTransAt(x, y) {
+  return transitions.find(t => {
+    const fr = states.find(s => s.id === t.from);
+    const to = states.find(s => s.id === t.to);
+    if (!fr || !to) return false;
+    if (fr.id === to.id) { const d = Math.hypot(fr.x + STATE_R + 16 - x, fr.y - STATE_R - 16 - y); return d < 20; }
+    const mx = (fr.x + to.x) / 2, my = (fr.y + to.y) / 2;
+    return Math.hypot(mx - x, my - y) < 18;
+  });
+}
+
+// ─── Transition ops ───
+function promptAndAddTrans(from, to) {
+  const sym = prompt(`Transition symbol from ${from.name} → ${to.name}\n(use ε for epsilon, comma-separate for multiple e.g. 0,1)`, '');
+  if (sym === null) return;
+  const symbols = sym.split(',').map(s => s.trim()).filter(Boolean);
+  symbols.forEach(symbol => {
+    transitions.push({ id: nextTransId++, from: from.id, to: to.id, symbol: symbol || 'ε' });
+  });
+  renderAll(); updateSidebar(); updateBadge();
+}
+
+// ─── Render ───
+function renderAll(target) {
+  renderStates(document.getElementById('state-layer'), states, 'automaton-canvas', '#7c6bff', '#00ff9d');
+  renderTransitions(document.getElementById('trans-layer'), transitions, states, 'url(#arrowhead)', 'url(#arrowhead-green)', '#7c6bff');
+  updateHint();
+}
+
+function renderStates(layer, stateList, canvasId, fillColor, startColor) {
+  layer.innerHTML = '';
+  stateList.forEach(s => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'state-group' + (selectedState && selectedState.id === s.id ? ' selected' : ''));
+    g.setAttribute('data-state-id', s.id);
+
+    if (s.isStart) {
+      const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      arrow.setAttribute('x1', s.x - STATE_R - 30); arrow.setAttribute('y1', s.y);
+      arrow.setAttribute('x2', s.x - STATE_R - 2); arrow.setAttribute('y2', s.y);
+      arrow.setAttribute('class', 'start-arrow');
+      if (canvasId === 'automaton-canvas') arrow.setAttribute('marker-end', 'url(#arrowhead-green)');
+      else if (canvasId === 'nfa-canvas') arrow.setAttribute('marker-end', 'url(#arr2-g)');
+      else if (canvasId === 'pda-canvas') arrow.setAttribute('marker-end', 'url(#arr5-g)');
+      else arrow.setAttribute('marker-end', 'url(#arr3-g)');
+      layer.appendChild(arrow);
+    }
+
+    const outer = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    outer.setAttribute('cx', s.x); outer.setAttribute('cy', s.y); outer.setAttribute('r', STATE_R);
+    outer.setAttribute('class', 'state-outer');
+    const fc = canvasId === 'pda-canvas' ? '#ff70c4' : (canvasId === 'dfa-canvas' ? '#00e5ff' : fillColor);
+    outer.setAttribute('fill', '#1c1c30');
+    outer.setAttribute('stroke', s.isStart ? (canvasId === 'pda-canvas' ? '#ff70c4' : startColor) : fc);
+    if (s.isAccept) {
+      const inner = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      inner.setAttribute('cx', s.x); inner.setAttribute('cy', s.y); inner.setAttribute('r', STATE_R - 5);
+      inner.setAttribute('class', 'state-inner');
+      inner.setAttribute('stroke', fc); inner.setAttribute('fill', 'none');
+      g.appendChild(inner);
+    }
+    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    label.setAttribute('x', s.x); label.setAttribute('y', s.y + 1);
+    label.setAttribute('class', 'state-label');
+    label.setAttribute('fill', '#e8e8f5');
+    label.setAttribute('text-anchor', 'middle'); label.setAttribute('dominant-baseline', 'middle');
+    label.textContent = s.name;
+
+    g.appendChild(outer);
+    g.appendChild(label);
+
+    if (canvasId === 'automaton-canvas') {
+      g.addEventListener('mousedown', e => {
+        e.stopPropagation();
+        const pt = getSVGPoint(getCanvas(), e);
+        if (currentMode === 'select') { dragState = s; dragOffset = {x:pt.x-s.x, y:pt.y-s.y}; selectState(s); }
+        else if (currentMode === 'trans') {
+          if (!transSource) { transSource = s; }
+          else { promptAndAddTrans(transSource, s); transSource = null; }
+        } else if (currentMode === 'delete') { deleteState(s); }
+      });
+      g.addEventListener('dblclick', e => { e.stopPropagation(); toggleAccept(s); });
+      g.addEventListener('contextmenu', e => { e.stopPropagation(); e.preventDefault(); setStartState(s); });
+    }
+    layer.appendChild(g);
+  });
+}
+
+function renderTransitions(layer, transList, stateList, arrowMarker, greenMarker, strokeColor) {
+  layer.innerHTML = '';
+  const stateMap = {};
+  stateList.forEach(s => stateMap[s.id] = s);
+
+  const grouped = {};
+  transList.forEach(t => {
+    const key = [t.from, t.to].sort().join('-');
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(t);
+  });
+
+  transList.forEach(t => {
+    const fr = stateMap[t.from], to = stateMap[t.to];
+    if (!fr || !to) return;
+
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'trans-group');
+    g.setAttribute('data-trans-id', t.id);
+
+    const isEps = t.symbol === 'ε' || t.symbol === 'eps';
+    const sc = isEps ? '#ff70c4' : strokeColor;
+    const mk = isEps ? arrowMarker : arrowMarker;
+
+    let pathEl, labelX, labelY;
+
+    if (fr.id === to.id) {
+      // self-loop
+      const lx = fr.x + STATE_R * 0.7, ly = fr.y - STATE_R * 0.7;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', `M ${fr.x + STATE_R * 0.5} ${fr.y - STATE_R * 0.5} C ${fr.x + STATE_R + 28} ${fr.y - STATE_R - 28} ${fr.x + STATE_R - 8} ${fr.y - STATE_R - 28} ${fr.x + STATE_R * 0.5} ${fr.y - STATE_R * 0.5}`);
+      path.setAttribute('class', 'trans-arrow');
+      path.setAttribute('stroke', sc);
+      path.setAttribute('marker-end', mk);
+      g.appendChild(path);
+      labelX = fr.x + STATE_R + 20; labelY = fr.y - STATE_R - 16;
+    } else {
+      // check if reverse exists
+      const hasReverse = transList.find(tr => tr.from === t.to && tr.to === t.from);
+      const dx = to.x - fr.x, dy = to.y - fr.y;
+      const len = Math.hypot(dx, dy);
+      const nx = -dy / len, ny = dx / len;
+      const curve = hasReverse ? 22 : 0;
+      const mx = (fr.x + to.x) / 2 + nx * curve;
+      const my = (fr.y + to.y) / 2 + ny * curve;
+
+      const ax = fr.x + dx / len * STATE_R;
+      const ay = fr.y + dy / len * STATE_R;
+      const bx = to.x - dx / len * STATE_R;
+      const by = to.y - dy / len * STATE_R;
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      if (curve) path.setAttribute('d', `M ${ax} ${ay} Q ${mx} ${my} ${bx} ${by}`);
+      else path.setAttribute('d', `M ${ax} ${ay} L ${bx} ${by}`);
+      path.setAttribute('class', 'trans-arrow');
+      path.setAttribute('stroke', sc);
+      path.setAttribute('marker-end', mk);
+      g.appendChild(path);
+      labelX = mx + nx * 14 + (curve ? 0 : nx * 14);
+      labelY = my + ny * 14;
+    }
+
+    // label background
+    const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    const fw = t.symbol.length * 8 + 8;
+    bg.setAttribute('x', labelX - fw / 2); bg.setAttribute('y', labelY - 9);
+    bg.setAttribute('width', fw); bg.setAttribute('height', 17);
+    bg.setAttribute('rx', 4); bg.setAttribute('fill', '#0a0a1f');
+    bg.setAttribute('opacity', '0.85');
+    g.appendChild(bg);
+
+    const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    lbl.setAttribute('x', labelX); lbl.setAttribute('y', labelY + 1);
+    lbl.setAttribute('class', 'trans-label');
+    lbl.setAttribute('fill', isEps ? '#ff70c4' : '#e8e8f5');
+    lbl.setAttribute('text-anchor', 'middle'); lbl.setAttribute('dominant-baseline', 'middle');
+    lbl.textContent = t.symbol;
+    g.appendChild(lbl);
+
+    layer.appendChild(g);
+  });
+}
+
+function updateHint() {
+  const hint = document.getElementById('canvas-hint');
+  if (hint) hint.style.display = states.length ? 'none' : 'block';
+}
+
+function updateSidebar() {
+  const sl = document.getElementById('state-list');
+  sl.innerHTML = '';
+  states.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'item-row';
+    let chips = '';
+    if (s.isStart) chips += `<span class="state-chip chip-start">start</span>`;
+    if (s.isAccept) chips += `<span class="state-chip chip-accept">accept</span>`;
+    div.innerHTML = `<span style="font-weight:700;color:var(--accent2)">${s.name}</span>${chips}
+      <button class="item-del" onclick="deleteState(states.find(st=>st.id==${s.id}))">✕</button>`;
+    sl.appendChild(div);
+  });
+
+  const tl = document.getElementById('trans-list');
+  tl.innerHTML = '';
+  transitions.forEach(t => {
+    const fr = states.find(s => s.id === t.from);
+    const to = states.find(s => s.id === t.to);
+    if (!fr || !to) return;
+    const div = document.createElement('div');
+    div.className = 'item-row';
+    const isEps = t.symbol === 'ε';
+    div.innerHTML = `<span style="color:var(--text2)">${fr.name}→${to.name}</span>
+      <span style="color:${isEps?'var(--pink)':'var(--cyan)'}">${t.symbol}</span>
+      <button class="item-del" onclick="deleteTrans(transitions.find(tr=>tr.id==${t.id}))">✕</button>`;
+    tl.appendChild(div);
+  });
+
+  const alpha = document.getElementById('alphabet-display');
+  alpha.innerHTML = '';
+  const syms = [...new Set(transitions.map(t => t.symbol))];
+  syms.forEach(sym => {
+    const span = document.createElement('span');
+    span.style.cssText = 'padding:3px 10px;border-radius:20px;font-size:11px;font-family:"JetBrains Mono",monospace;background:var(--surface);border:1px solid var(--border);color:var(--accent2)';
+    span.textContent = sym;
+    alpha.appendChild(span);
+  });
+}
+
+function updateBadge() {
+  const hasEps = transitions.some(t => t.symbol === 'ε');
+  const maxTrans = {};
+  transitions.forEach(t => {
+    const key = t.from + '-' + t.symbol;
+    maxTrans[key] = (maxTrans[key] || 0) + 1;
+  });
+  const isNFA = hasEps || Object.values(maxTrans).some(v => v > 1);
+  document.getElementById('type-badge').className = 'badge ' + (isNFA ? 'badge-nfa' : 'badge-dfa');
+  document.getElementById('type-badge').textContent = isNFA ? 'NFA' : 'DFA';
+  document.getElementById('counts-badge').textContent = `${states.length} states · ${transitions.length} transitions`;
+}
+
+// ─── Auto Layout ───
+function autoLayout() {
+  const n = states.length;
+  if (!n) return;
+  const svg = getCanvas();
+  const rect = svg.getBoundingClientRect();
+  const cx = viewBox.x + viewBox.w / 2, cy = viewBox.y + viewBox.h / 2;
+  const r = Math.min(viewBox.w, viewBox.h) * 0.32;
+  states.forEach((s, i) => {
+    const angle = (2 * Math.PI * i / n) - Math.PI / 2;
+    s.x = cx + r * Math.cos(angle);
+    s.y = cy + r * Math.sin(angle);
+  });
+  renderAll(); updateSidebar();
+}
+
+function fitView() {
+  if (!states.length) return;
+  const xs = states.map(s => s.x), ys = states.map(s => s.y);
+  const minX = Math.min(...xs) - 60, maxX = Math.max(...xs) + 60;
+  const minY = Math.min(...ys) - 60, maxY = Math.max(...ys) + 60;
+  viewBox = { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+  getCanvas().setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`);
+}
+
+// ─── Examples ───
+function loadExample(type) {
+  clearAll();
+  if (type === 'dfa') {
+    // DFA: strings over {0,1} ending in 1
+    const q0 = addState(150, 200, 'q0');
+    const q1 = addState(350, 200, 'q1');
+    q0.isStart = true; q1.isAccept = true;
+    transitions.push({id:nextTransId++,from:q0.id,to:q0.id,symbol:'0'});
+    transitions.push({id:nextTransId++,from:q0.id,to:q1.id,symbol:'1'});
+    transitions.push({id:nextTransId++,from:q1.id,to:q0.id,symbol:'0'});
+    transitions.push({id:nextTransId++,from:q1.id,to:q1.id,symbol:'1'});
+  } else {
+    // NFA: strings ending in 01 over {0,1}
+    const q0 = addState(100, 200, 'q0');
+    const q1 = addState(280, 200, 'q1');
+    const q2 = addState(460, 200, 'q2');
+    q0.isStart = true; q2.isAccept = true;
+    transitions.push({id:nextTransId++,from:q0.id,to:q0.id,symbol:'0'});
+    transitions.push({id:nextTransId++,from:q0.id,to:q0.id,symbol:'1'});
+    transitions.push({id:nextTransId++,from:q0.id,to:q1.id,symbol:'0'});
+    transitions.push({id:nextTransId++,from:q1.id,to:q2.id,symbol:'1'});
+  }
+  renderAll(); updateSidebar(); updateBadge();
+}
+
+function loadExampleNFA() { loadExample('nfa'); switchPanel('convert'); }
+
+function clearAll() {
+  states = []; transitions = []; nextStateId = 0; nextTransId = 0;
+  selectedState = null; transSource = null;
+  renderAll(); updateSidebar(); updateBadge();
+}
+
+// ─── Modal ───
+function openAddTransModal() {
+  const modal = document.getElementById('modal-trans');
+  const fromSel = document.getElementById('modal-from');
+  const toSel = document.getElementById('modal-to');
+  fromSel.innerHTML = toSel.innerHTML = '';
+  states.forEach(s => {
+    fromSel.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+    toSel.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+  });
+  modal.classList.add('open');
+}
+function closeModal() { document.getElementById('modal-trans').classList.remove('open'); }
+function addTransFromModal() {
+  const from = parseInt(document.getElementById('modal-from').value);
+  const to = parseInt(document.getElementById('modal-to').value);
+  const sym = document.getElementById('modal-symbol').value.trim() || 'ε';
+  const symbols = sym.split(',').map(s => s.trim());
+  symbols.forEach(s => transitions.push({id:nextTransId++, from, to, symbol: s}));
+  closeModal(); renderAll(); updateSidebar(); updateBadge();
+}
+
+// ═══════════════════════════════════════════
+//   NFA → DFA CONVERSION (Subset Construction)
+// ═══════════════════════════════════════════
+function epsClosure(stateIds, transTable) {
+  const closure = new Set(stateIds);
+  const stack = [...stateIds];
+  while (stack.length) {
+    const curr = stack.pop();
+    (transTable[curr] || []).forEach(t => {
+      if ((t.symbol === 'ε' || t.symbol === 'eps') && !closure.has(t.to)) {
+        closure.add(t.to);
+        stack.push(t.to);
+      }
+    });
+  }
+  return [...closure].sort();
+}
+
+function move(stateIds, symbol, transTable) {
+  const result = new Set();
+  stateIds.forEach(id => {
+    (transTable[id] || []).forEach(t => {
+      if (t.symbol === symbol) result.add(t.to);
+    });
+  });
+  return [...result];
+}
+
+function runNFAtoDFA() {
+  if (!states.length) { alert('Please draw an NFA in the Draw tab first.'); return; }
+
+  const log = document.getElementById('eps-closure-log');
+  const dfaList = document.getElementById('dfa-states-log');
+  log.innerHTML = ''; dfaList.innerHTML = '';
+  document.getElementById('convert-info').textContent = 'Converting...';
+
+  const transTable = {};
+  states.forEach(s => transTable[s.id] = []);
+  transitions.forEach(t => transTable[t.from].push(t));
+
+  const alphabet = [...new Set(transitions.map(t=>t.symbol).filter(s=>s!=='ε'&&s!=='eps'))];
+  const startState = states.find(s => s.isStart);
+  if (!startState) { alert('No start state!'); return; }
+
+  const startClosure = epsClosure([startState.id], transTable);
+  log.innerHTML += `ε-closure({${startState.name}}) = {${startClosure.map(id=>states.find(s=>s.id===id)?.name).join(',')}}<br>`;
+
+  const dfaStateMap = {};
+  const queue = [startClosure];
+  const dfaStateList = [];
+  const dfaTransList = [];
+  let dfaId = 0;
+
+  function key(arr) { return arr.slice().sort().join(','); }
+
+  dfaStateMap[key(startClosure)] = dfaId++;
+  dfaStateList.push({ ids: startClosure, dfaId: 0 });
+
+  while (queue.length) {
+    const curr = queue.shift();
+    const currKey = key(curr);
+    const currDfaId = dfaStateMap[currKey];
+
+    alphabet.forEach(sym => {
+      const moved = move(curr, sym, transTable);
+      if (!moved.length) return;
+      const closure = epsClosure(moved, transTable);
+      const closureKey = key(closure);
+      const names = closure.map(id => states.find(s=>s.id===id)?.name).join(',');
+      log.innerHTML += `δ({${curr.map(id=>states.find(s=>s.id===id)?.name).join(',')}}, ${sym}) → ε-closure = {${names}}<br>`;
+
+      if (!dfaStateMap.hasOwnProperty(closureKey)) {
+        dfaStateMap[closureKey] = dfaId++;
+        dfaStateList.push({ ids: closure, dfaId: dfaStateMap[closureKey] });
+        queue.push(closure);
+      }
+      dfaTransList.push({ from: currDfaId, to: dfaStateMap[closureKey], symbol: sym });
+    });
+  }
+
+  // Build DFA states/transitions arrays for rendering
+  const svgW = 400, svgH = 300;
+  const n = dfaStateList.length;
+  dfaStates = dfaStateList.map((ds, i) => {
+    const angle = (2 * Math.PI * i / n) - Math.PI / 2;
+    const cx = 200, cy = 160, r = Math.min(180, n * 25);
+    const nms = ds.ids.map(id => states.find(s=>s.id===id)?.name).join(',');
+    const isAccept = ds.ids.some(id => states.find(s=>s.id===id)?.isAccept);
+    const isStart = ds.dfaId === 0;
+    return { id: ds.dfaId, name: `{${nms}}`, x: n===1?cx:(cx + r*Math.cos(angle)), y: n===1?cy:(cy + r*Math.sin(angle)), isStart, isAccept };
+  });
+  dfaTransitions = dfaTransList.map((t, i) => ({ id: i, from: t.from, to: t.to, symbol: t.symbol }));
+
+  // Update sidebar list
+  dfaStateList.forEach(ds => {
+    const nms = ds.ids.map(id => states.find(s=>s.id===id)?.name).join(',');
+    const isAccept = ds.ids.some(id => states.find(s=>s.id===id)?.isAccept);
+    const div = document.createElement('div');
+    div.className = 'item-row';
+    div.innerHTML = `<span style="color:var(--cyan);font-weight:700">D${ds.dfaId}</span>
+      <span style="color:var(--text2)">{${nms}}</span>
+      ${isAccept?'<span class="state-chip chip-accept">accept</span>':''}`;
+    dfaList.appendChild(div);
+  });
+
+  // Render both canvases
+  renderMiniCanvas('nfa-state-layer', 'nfa-trans-layer', states, transitions, 'nfa-canvas', '#7c6bff', '#arr2', '#arr2-g');
+  renderMiniCanvas('dfa-state-layer', 'dfa-trans-layer', dfaStates, dfaTransitions, 'dfa-canvas', '#00e5ff', '#arr3', '#arr3-g');
+  document.getElementById('convert-info').textContent = `✓ ${dfaStates.length} DFA states from ${states.length} NFA states`;
+}
+
+function renderMiniCanvas(slId, tlId, stateList, transList, canvasId, color, marker, markerG) {
+  if (!stateList.length) return;
+  const svg = document.getElementById(canvasId);
+  const rect = svg.getBoundingClientRect();
+  const xs = stateList.map(s=>s.x), ys = stateList.map(s=>s.y);
+  const pad = 60;
+  const minX=Math.min(...xs)-pad, minY=Math.min(...ys)-pad;
+  const maxX=Math.max(...xs)+pad, maxY=Math.max(...ys)+pad;
+  svg.setAttribute('viewBox', `${minX} ${minY} ${maxX-minX} ${maxY-minY}`);
+  renderStates(document.getElementById(slId), stateList, canvasId, color, '#00ff9d');
+  renderTransitions(document.getElementById(tlId), transList, stateList, `url(#${marker.slice(1)})`, `url(#${markerG.slice(1)})`, color);
+  // hide hint
+  const h = svg.querySelector('.canvas-hint');
+  if (h) h.style.display = 'none';
+}
+
+function clearDFAResult() {
+  document.getElementById('dfa-state-layer').innerHTML = '';
+  document.getElementById('dfa-trans-layer').innerHTML = '';
+  document.getElementById('eps-closure-log').innerHTML = '';
+  document.getElementById('dfa-states-log').innerHTML = '';
+  dfaStates=[]; dfaTransitions=[];
+}
+
+// ═══════════════════════════════════════════
+//   DFA MINIMIZATION (Table Filling)
+// ═══════════════════════════════════════════
+function runMinimize() {
+  if (!states.length) { alert('Draw a DFA first.'); return; }
+  const out = document.getElementById('min-output');
+  out.innerHTML = '';
+  const info = document.getElementById('min-info');
+
+  const alphabet = [...new Set(transitions.map(t=>t.symbol).filter(s=>s!=='ε'))];
+  const n = states.length;
+  const idx = {};
+  states.forEach((s,i) => idx[s.id] = i);
+
+  // Build transition function
+  const delta = {};
+  states.forEach(s => {
+    delta[s.id] = {};
+    alphabet.forEach(a => {
+      const t = transitions.find(tr => tr.from === s.id && tr.symbol === a);
+      delta[s.id][a] = t ? t.to : null;
+    });
+  });
+
+  // Table filling: mark distinguishable pairs
+  const marked = {};
+  function pairKey(i,j) { return i<j?`${i},${j}`:`${j},${i}`; }
+
+  const steps = [];
+
+  // Step 1: mark (accept, non-accept)
+  let step1 = [];
+  for (let i=0; i<n; i++) for (let j=i+1; j<n; j++) {
+    const si = states[i], sj = states[j];
+    if (si.isAccept !== sj.isAccept) {
+      marked[pairKey(i,j)] = true;
+      step1.push(`(${si.name},${sj.name})`);
+    }
+  }
+  steps.push({ title: 'Step 1: Mark (accept, non-accept) pairs', pairs: step1, color: 'var(--red)' });
+
+  // Step 2: iteratively mark
+  let changed = true, iteration = 0;
+  while (changed) {
+    changed = false; iteration++;
+    let stepMarked = [];
+    for (let i=0; i<n; i++) for (let j=i+1; j<n; j++) {
+      if (marked[pairKey(i,j)]) continue;
+      const si = states[i], sj = states[j];
+      for (const a of alphabet) {
+        const di = delta[si.id][a], dj = delta[sj.id][a];
+        if (di === null && dj === null) continue;
+        if (di === null || dj === null) { marked[pairKey(i,j)] = true; changed = true; stepMarked.push(`(${si.name},${sj.name}) via ${a}`); break; }
+        const ii = idx[di], ij = idx[dj];
+        if (ii !== ij && marked[pairKey(ii,ij)]) { marked[pairKey(i,j)] = true; changed = true; stepMarked.push(`(${si.name},${sj.name}) via ${a}→(${states[ii].name},${states[ij].name})`); break; }
+      }
+    }
+    if (stepMarked.length) steps.push({ title: `Iteration ${iteration}: Newly marked pairs`, pairs: stepMarked, color: 'var(--amber)' });
+  }
+
+  // Find equivalent classes
+  const equiv = {};
+  states.forEach((s,i) => equiv[i] = i);
+  for (let i=0; i<n; i++) for (let j=i+1; j<n; j++) {
+    if (!marked[pairKey(i,j)]) {
+      // merge
+      const root = Math.min(equiv[i], equiv[j]);
+      for (let k=0; k<n; k++) if (equiv[k]===equiv[i]||equiv[k]===equiv[j]) equiv[k]=root;
+    }
+  }
+
+  const classes = {};
+  states.forEach((_,i) => {
+    const r = equiv[i];
+    if (!classes[r]) classes[r] = [];
+    classes[r].push(states[i].name);
+  });
+
+  const classGroups = Object.values(classes);
+  steps.push({ title: `Result: ${classGroups.length} equivalence classes`, pairs: classGroups.map(g=>'{'+g.join(',')+'}'), color: 'var(--green)' });
+  const saved = n - classGroups.length;
+  info.textContent = saved > 0 ? `✓ Reduced to ${classGroups.length} states (saved ${saved})` : `✓ Already minimal (${n} states)`;
+
+  steps.forEach(step => {
+    const div = document.createElement('div');
+    div.className = 'partition-step';
+    div.innerHTML = `<div class="partition-header"><span style="color:${step.color}">⬤</span> ${step.title}</div>
+      <div class="partition-body">${step.pairs.length ? step.pairs.map(p=>`<span class="partition-set">${p}</span>`).join(' ') : '<span style="color:var(--text3)">None</span>'}</div>`;
+    out.appendChild(div);
+  });
+
+  // Rendering minimized DFA
+  const minDiv = document.createElement('div');
+  minDiv.className = 'partition-step';
+  const minStates = classGroups.map((g, i) => {
+    const repName = g[0];
+    const rep = states.find(s => s.name === repName);
+    const angle = (2*Math.PI*i/classGroups.length) - Math.PI/2;
+    const cx=300, cy=180, r=Math.min(150, classGroups.length*30);
+    return { id: i, name: g.length>1?g.join(','):g[0], x: cx+r*Math.cos(angle), y: cy+r*Math.sin(angle),
+      isStart: g.some(n=>states.find(s=>s.name===n)?.isStart), isAccept: g.some(n=>states.find(s=>s.name===n)?.isAccept) };
+  });
+  minDiv.innerHTML = `<div class="partition-header"><span style="color:var(--cyan)">⬤</span> Minimized DFA Visualization</div>
+    <div style="padding:0"><svg id="min-svg" style="width:100%;height:300px;background:var(--bg3)"></svg></div>`;
+  out.appendChild(minDiv);
+
+  setTimeout(() => {
+    const svgEl = document.getElementById('min-svg');
+    const minTrans = [];
+    let tid = 0;
+    const stateIndexByName = {};
+    minStates.forEach((ms,i) => { ms.name.split(',').forEach(n => stateIndexByName[n]=i); });
+    alphabet.forEach(a => {
+      minStates.forEach((ms,i) => {
+        const repName = ms.name.split(',')[0];
+        const rep = states.find(s=>s.name===repName);
+        if (!rep) return;
+        const t = transitions.find(tr=>tr.from===rep.id&&tr.symbol===a);
+        if (!t) return;
+        const toState = states.find(s=>s.id===t.to);
+        const toClass = toState ? stateIndexByName[toState.name] : null;
+        if (toClass === null || toClass === undefined) return;
+        if (!minTrans.find(tr=>tr.from===i&&tr.to===toClass&&tr.symbol===a))
+          minTrans.push({id:tid++,from:i,to:toClass,symbol:a});
+      });
+    });
+    svgEl.innerHTML = `<defs>
+      <marker id="arr-min" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#00e5ff"/>
+      </marker>
+      <marker id="arr-min-g" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#00ff9d"/>
+      </marker>
+      <g id="min-tl"></g><g id="min-sl"></g>
+    </defs>`;
+    const tl = document.createElementNS('http://www.w3.org/2000/svg','g'); tl.id='min-tl';
+    const sl = document.createElementNS('http://www.w3.org/2000/svg','g'); sl.id='min-sl';
+    svgEl.appendChild(tl); svgEl.appendChild(sl);
+    const xs=minStates.map(s=>s.x), ys=minStates.map(s=>s.y);
+    svgEl.setAttribute('viewBox',`${Math.min(...xs)-60} ${Math.min(...ys)-60} ${Math.max(...xs)-Math.min(...xs)+120} ${Math.max(...ys)-Math.min(...ys)+120}`);
+    renderStates(sl, minStates, 'min-canvas', '#00e5ff', '#00ff9d');
+    renderTransitions(tl, minTrans, minStates, 'url(#arr-min)', 'url(#arr-min-g)', '#00e5ff');
+  }, 50);
+}
+
+// ═══════════════════════════════════════════
+//   STRING TESTING
+// ═══════════════════════════════════════════
+function renderTestCanvas() {
+  if (!states.length) return;
+  renderMiniCanvas('test-state-layer', 'test-trans-layer', states, transitions, 'test-canvas', '#7c6bff', '#arr4', '#arr4-g');
+}
+
+function getEpsClosure(stateId) {
+  const closure = new Set([stateId]);
+  const stack = [stateId];
+  while (stack.length) {
+    const curr = stack.pop();
+    transitions.filter(t=>t.from===curr&&(t.symbol==='ε'||t.symbol==='eps')).forEach(t=>{
+      if (!closure.has(t.to)) { closure.add(t.to); stack.push(t.to); }
+    });
+  }
+  return [...closure];
+}
+
+function testString() {
+  const inp = document.getElementById('test-input').value;
+  renderTestCanvas();
+  stopTest();
+  testInput = inp;
+
+  const start = states.find(s=>s.isStart);
+  if (!start) { showTestResult('ERROR', 'No start state defined.', 'info'); return; }
+
+  // NFA simulation using subset construction
+  let currentStates = new Set(getEpsClosure(start.id));
+
+  const trace = document.getElementById('trace-display');
+  trace.innerHTML = '';
+  if (inp === '' || inp === 'ε') {
+    const accepted = [...currentStates].some(id=>states.find(s=>s.id===id)?.isAccept);
+    highlightTestStates(currentStates, accepted);
+    showTestResult(accepted?'ACCEPT':'REJECT', `Empty string ${accepted?'accepted':'rejected'}`, accepted?'accept':'reject');
+    return;
+  }
+
+  [...inp].forEach((ch, i) => {
+    const c = document.createElement('div');
+    c.className = 'trace-char'; c.id = `tc${i}`; c.textContent = ch;
+    trace.appendChild(c);
+  });
+
+  let i = 0;
+  testTimer = setInterval(() => {
+    if (i > inp.length) { clearInterval(testTimer); return; }
+    if (i < inp.length) {
+      document.querySelectorAll('.trace-char').forEach(c=>c.classList.remove('active','done','fail'));
+      const el = document.getElementById('tc'+i);
+      if (el) el.classList.add('active');
+      for (let j=0;j<i;j++) { const prev=document.getElementById('tc'+j); if(prev) prev.classList.add('done'); }
+      const ch = inp[i];
+      const next = new Set();
+      currentStates.forEach(id => {
+        transitions.filter(t=>t.from===id&&t.symbol===ch).forEach(t=>{
+          getEpsClosure(t.to).forEach(eid=>next.add(eid));
+        });
+      });
+      currentStates = next;
+      highlightTestStates(currentStates, false);
+      document.getElementById('test-status').textContent = `Step ${i+1}/${inp.length} — in {${[...currentStates].map(id=>states.find(s=>s.id===id)?.name).join(',')}}`;
+    }
+    if (i === inp.length) {
+      const accepted = [...currentStates].some(id=>states.find(s=>s.id===id)?.isAccept);
+      document.querySelectorAll('.trace-char').forEach(c => { c.classList.remove('active'); c.classList.add(accepted?'done':'fail'); });
+      highlightTestStates(currentStates, accepted);
+      showTestResult(accepted?'ACCEPT':'REJECT', `"${inp}" is ${accepted?'ACCEPTED ✓':'REJECTED ✗'}`, accepted?'accept':'reject');
+      clearInterval(testTimer);
+    }
+    i++;
+  }, 500);
+}
+
+function highlightTestStates(stateIds, accepted) {
+  document.querySelectorAll('[data-state-id]').forEach(el=>{
+    el.classList.remove('highlighted','current','accept-glow');
+  });
+  document.querySelectorAll('#test-state-layer [data-state-id]').forEach(el=>{
+    const id = parseInt(el.getAttribute('data-state-id'));
+    if (stateIds.has(id)) {
+      el.classList.add(accepted?'accept-glow':'current');
+    }
+  });
+}
+
+function showTestResult(verdict, msg, type) {
+  const bar = document.getElementById('test-result-bar');
+  const cls = type==='accept'?'result-accept':type==='reject'?'result-reject':'result-info';
+  bar.innerHTML = `<span class="result-badge ${cls}">${verdict}</span><span class="result-text">${msg}</span>`;
+}
+
+function stepTest() {
+  testInput = document.getElementById('test-input').value;
+  renderTestCanvas();
+  // Show step-by-step with manual stepping
+  clearInterval(testTimer);
+  testStepIndex = -1;
+  testTimer = null;
+  const inp = testInput;
+  const start = states.find(s=>s.isStart);
+  if (!start) return;
+  let curStates = new Set(getEpsClosure(start.id));
+
+  const trace = document.getElementById('trace-display');
+  trace.innerHTML = '';
+  [...inp].forEach((ch,i) => {
+    const c = document.createElement('div');
+    c.className='trace-char'; c.id=`tc${i}`; c.textContent=ch;
+    trace.appendChild(c);
+  });
+
+  let step=0;
+  window._stepFn = () => {
+    if (step > inp.length) return;
+    if (step < inp.length) {
+      const ch=inp[step];
+      document.querySelectorAll('.trace-char').forEach(c=>c.classList.remove('active','done'));
+      const el=document.getElementById('tc'+step); if(el) el.classList.add('active');
+      for(let j=0;j<step;j++){const p=document.getElementById('tc'+j);if(p)p.classList.add('done');}
+      const next=new Set();
+      curStates.forEach(id=>{
+        transitions.filter(t=>t.from===id&&t.symbol===ch).forEach(t=>{
+          getEpsClosure(t.to).forEach(eid=>next.add(eid));
+        });
+      });
+      curStates=next;
+      highlightTestStates(curStates,false);
+      document.getElementById('test-status').textContent=`Step ${step+1}/${inp.length}`;
+    }
+    if(step===inp.length){
+      const accepted=[...curStates].some(id=>states.find(s=>s.id===id)?.isAccept);
+      document.querySelectorAll('.trace-char').forEach(c=>{c.classList.remove('active');c.classList.add(accepted?'done':'fail');});
+      highlightTestStates(curStates,accepted);
+      showTestResult(accepted?'ACCEPT':'REJECT',`"${inp}" ${accepted?'ACCEPTED':'REJECTED'}`,accepted?'accept':'reject');
+    }
+    step++;
+  };
+  showTestResult('READY',`Click Step to advance — string: "${inp}"`, 'info');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key==='ArrowRight' && window._stepFn) window._stepFn();
+});
+
+function stopTest() { clearInterval(testTimer); testTimer=null; window._stepFn=null; renderTestCanvas(); }
+
+function batchTest() {
+  const lines = document.getElementById('batch-input').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  const res = document.getElementById('batch-results');
+  res.innerHTML = '<div class="sidebar-label">Results</div>';
+  const start=states.find(s=>s.isStart);
+  if (!start) { res.innerHTML+='<div style="color:var(--red);font-size:12px">No start state</div>'; return; }
+
+  lines.forEach(inp => {
+    const realInp = inp==='ε'?'':inp;
+    let curStates=new Set(getEpsClosure(start.id));
+    [...realInp].forEach(ch=>{
+      const next=new Set();
+      curStates.forEach(id=>{
+        transitions.filter(t=>t.from===id&&t.symbol===ch).forEach(t=>{
+          getEpsClosure(t.to).forEach(eid=>next.add(eid));
+        });
+      });
+      curStates=next;
+    });
+    const accepted=[...curStates].some(id=>states.find(s=>s.id===id)?.isAccept);
+    const div=document.createElement('div');
+    div.className='item-row';
+    div.innerHTML=`<span style="font-family:'JetBrains Mono',monospace;color:var(--text2)">"${inp||'ε'}"</span>
+      <span class="result-badge" style="padding:2px 8px;font-size:11px" class="${accepted?'result-accept':'result-reject'}" 
+            style="background:${accepted?'#00ff9d22':'#ff4f6b22'};border:1px solid ${accepted?'var(--green)':'var(--red)'};color:${accepted?'var(--green)':'var(--red)'};border-radius:20px">
+        ${accepted?'✓ ACCEPT':'✗ REJECT'}</span>`;
+    res.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════════
+//   TRANSITION TABLE
+// ═══════════════════════════════════════════
+function generateTable() {
+  const wrap = document.getElementById('ttable-wrap');
+  const meta = document.getElementById('table-meta');
+  if (!states.length) { wrap.innerHTML='<div style="color:var(--text3);font-family:\'JetBrains Mono\',monospace;font-size:13px;padding:40px 0;text-align:center">No states to display.</div>'; return; }
+
+  const alphabet=[...new Set(transitions.map(t=>t.symbol))];
+  const startState=states.find(s=>s.isStart);
+
+  let html=`<table class="ttable"><thead><tr><th>State</th>${alphabet.map(a=>`<th style="color:${a==='ε'?'var(--pink)':'var(--cyan)'}">${a}</th>`).join('')}</tr></thead><tbody>`;
+
+  states.forEach(s => {
+    const cls=[];
+    if(s.isStart) cls.push('start-row');
+    if(s.isAccept) cls.push('accept-row');
+    html+=`<tr class="${cls.join(' ')}"><td>${s.isStart?'→':''} ${s.isAccept?'*':''} ${s.name}</td>`;
+    alphabet.forEach(a => {
+      const targets=transitions.filter(t=>t.from===s.id&&t.symbol===a).map(t=>{
+        const to=states.find(st=>st.id===t.to);
+        return to?to.name:'—';
+      });
+      html+=`<td class="${!targets.length?'dead':''}">${targets.length?targets.join(','):'—'}</td>`;
+    });
+    html+=`</tr>`;
+  });
+  html+=`</tbody></table>`;
+  wrap.innerHTML=html;
+
+  const hasEps=transitions.some(t=>t.symbol==='ε');
+  meta.innerHTML=`States: ${states.length}<br>Alphabet: {${alphabet.filter(a=>a!=='ε').join(',')}}<br>${hasEps?'Has ε-transitions<br>':''}Type: ${hasEps?'NFA (ε)':'DFA/NFA'}<br>Start: ${startState?.name||'none'}<br>Accept: ${states.filter(s=>s.isAccept).map(s=>s.name).join(',')||'none'}`;
+}
+
+function exportTable() {
+  const alphabet=[...new Set(transitions.map(t=>t.symbol))];
+  let csv='State,'+alphabet.join(',')+'\n';
+  states.forEach(s=>{
+    csv+=s.name;
+    alphabet.forEach(a=>{
+      const tgts=transitions.filter(t=>t.from===s.id&&t.symbol===a).map(t=>states.find(st=>st.id===t.to)?.name);
+      csv+=','+(tgts.join('|')||'dead');
+    });
+    csv+='\n';
+  });
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='automaton.csv'; a.click();
+}
+
+// ═══════════════════════════════════════════
+//   PDA
+// ═══════════════════════════════════════════
+const PDA_EXAMPLES = {
+  balanced: {
+    desc: 'Accepts balanced parentheses.\nAlphabet: (, )\nStack: Z (bottom marker), S (pushed for each open paren)',
+    states: [{id:0,name:'q0',x:80,y:150,isStart:true,isAccept:false},{id:1,name:'q1',x:280,y:150,isStart:false,isAccept:false},{id:2,name:'q2',x:480,y:150,isStart:false,isAccept:true}],
+    transitions: [
+      {id:0,from:0,to:1,symbol:'ε',pop:'',push:'Z'},
+      {id:1,from:1,to:1,symbol:'(',pop:'',push:'S'},
+      {id:2,from:1,to:1,symbol:')',pop:'S',push:''},
+      {id:3,from:1,to:2,symbol:'ε',pop:'Z',push:''},
+    ],
+    test: '(())'
+  },
+  palindrome: {
+    desc: 'Accepts even-length palindromes over {a,b}.\nUses nondeterminism: guess midpoint.',
+    states: [{id:0,name:'q0',x:80,y:150,isStart:true,isAccept:false},{id:1,name:'q1',x:280,y:150,isStart:false,isAccept:false},{id:2,name:'q2',x:480,y:150,isStart:false,isAccept:true}],
+    transitions: [
+      {id:0,from:0,to:0,symbol:'a',pop:'',push:'A'},
+      {id:1,from:0,to:0,symbol:'b',pop:'',push:'B'},
+      {id:2,from:0,to:1,symbol:'ε',pop:'',push:''},
+      {id:3,from:1,to:1,symbol:'a',pop:'A',push:''},
+      {id:4,from:1,to:1,symbol:'b',pop:'B',push:''},
+      {id:5,from:1,to:2,symbol:'ε',pop:'',push:''},
+    ],
+    test: 'abba'
+  },
+  anbn: {
+    desc: 'Accepts strings of the form aⁿbⁿ (n≥1).\nPushes A for each a, pops for each b.',
+    states: [{id:0,name:'q0',x:80,y:150,isStart:true,isAccept:false},{id:1,name:'q1',x:280,y:150,isStart:false,isAccept:false},{id:2,name:'q2',x:480,y:150,isStart:false,isAccept:true}],
+    transitions: [
+      {id:0,from:0,to:0,symbol:'a',pop:'',push:'A'},
+      {id:1,from:0,to:1,symbol:'b',pop:'A',push:''},
+      {id:2,from:1,to:1,symbol:'b',pop:'A',push:''},
+      {id:3,from:1,to:2,symbol:'ε',pop:'',push:''},
+    ],
+    test: 'aaabbb'
+  }
+};
+
+function loadPDAExample(name) {
+  const ex = PDA_EXAMPLES[name];
+  pdaStates = ex.states.map(s=>({...s}));
+  pdaTransitions = ex.transitions.map(t=>({...t}));
+  document.getElementById('pda-desc').textContent = ex.desc;
+  document.getElementById('pda-input').value = ex.test;
+  resetPDA();
+  renderPDACanvas();
+}
+
+function renderPDACanvas() {
+  renderMiniCanvas('pda-state-layer', 'pda-trans-layer', pdaStates, pdaTransitions, 'pda-canvas', '#ff70c4', '#arr5', '#arr5-g');
+}
+
+function resetPDA() {
+  pdaStack=[]; pdaPos=0; pdaHistory=[]; pdaStepIndex=0;
+  pdaCurrentState = pdaStates.find(s=>s.isStart)?.id ?? null;
+  renderPDAStack();
+  renderPDATape('');
+  document.getElementById('pda-history').innerHTML='';
+  const bar=document.getElementById('pda-result-bar');
+  bar.innerHTML='<span class="result-badge result-info">RESET</span><span class="result-text">PDA reset. Press Run or Step.</span>';
+}
+
+function renderPDAStack() {
+  const disp=document.getElementById('pda-stack-display');
+  if (!pdaStack.length) { disp.innerHTML='<div class="stack-empty">Empty</div>'; return; }
+  disp.innerHTML='';
+  pdaStack.forEach((sym,i)=>{
+    const div=document.createElement('div');
+    div.className='stack-cell'+(i===pdaStack.length-1?' top':'')+(i===0?' bottom':'');
+    div.textContent=sym;
+    disp.appendChild(div);
+  });
+}
+
+function renderPDATape(inp) {
+  const tape=document.getElementById('pda-tape');
+  tape.innerHTML='';
+  if (!inp) { tape.innerHTML='<span style="color:var(--text3);font-size:12px;font-family:\'JetBrains Mono\',monospace">empty input</span>'; return; }
+  [...inp].forEach((ch,i)=>{
+    const c=document.createElement('div');
+    c.className='trace-char'+(i===pdaPos?' active':'')+(i<pdaPos?' done':'');
+    c.textContent=ch;
+    tape.appendChild(c);
+  });
+}
+
+function addPDAHistory(step,state,input,stack,action) {
+  const hist=document.getElementById('pda-history');
+  const div=document.createElement('div');
+  div.className='history-step';
+  div.innerHTML=`<span class="step-num">#${step}</span>
+    <span class="step-state">${state}</span>
+    <span class="step-arrow">→</span>
+    <span class="step-input">${input||'ε'}</span>
+    <span class="step-arrow">|</span>
+    <span class="step-stack">[${stack.join(',')||'∅'}]</span>`;
+  if (action) div.innerHTML+=`<span style="color:var(--text3);font-size:10px;margin-left:auto">${action}</span>`;
+  hist.appendChild(div);
+  hist.scrollTop=hist.scrollHeight;
+}
+
+function runPDA() {
+  const inp=document.getElementById('pda-input').value;
+  resetPDA();
+  pdaInput=inp;
+  renderPDATape(inp);
+
+  // Simulate deterministically (simplified)
+  const stateMap={};
+  pdaStates.forEach(s=>stateMap[s.id]=s);
+  let curr=pdaStates.find(s=>s.isStart);
+  if(!curr){return;}
+  pdaCurrentState=curr.id;
+  let pos=0;
+  let stepNum=0;
+
+  function findTrans(stateId, symbol, stackTop) {
+    return pdaTransitions.find(t=>
+      t.from===stateId && (t.symbol===symbol||t.symbol==='ε') && (t.pop===''||t.pop===stackTop)
+    );
+  }
+
+  let timer=setInterval(()=>{
+    const ch=pos<inp.length?inp[pos]:null;
+    const stackTop=pdaStack.length?pdaStack[pdaStack.length-1]:'';
+    let t=null;
+    // prefer non-epsilon on current char
+    if(ch) t=findTrans(pdaCurrentState,ch,stackTop);
+    if(!t) t=findTrans(pdaCurrentState,'ε',stackTop);
+    if(!t && ch && !findTrans(pdaCurrentState,ch,'')) {
+      // no transition - reject
+      clearInterval(timer);
+      const bar=document.getElementById('pda-result-bar');
+      bar.innerHTML=`<span class="result-badge result-reject">REJECT</span><span class="result-text">Stuck at state ${stateMap[pdaCurrentState]?.name} on input "${ch||'ε'}"</span>`;
+      return;
+    }
+    if(!t){
+      clearInterval(timer);
+      const acc=pdaStates.find(s=>s.id===pdaCurrentState)?.isAccept;
+      const emptyStack=pdaStack.length===0;
+      const accepted=acc||(emptyStack&&pos>=inp.length);
+      const bar=document.getElementById('pda-result-bar');
+      bar.innerHTML=`<span class="result-badge ${accepted?'result-accept':'result-reject'}">${accepted?'ACCEPT':'REJECT'}</span><span class="result-text">"${inp}" ${accepted?'accepted by final state':'rejected - no valid path'}</span>`;
+      return;
+    }
+    const action=[];
+    if(t.symbol!=='ε'){pos++;action.push(`read '${t.symbol}'`);}
+    if(t.pop&&pdaStack.length) {pdaStack.pop();action.push(`pop '${t.pop}'`);}
+    if(t.push){t.push.split('').forEach(c=>pdaStack.push(c));action.push(`push '${t.push}'`);}
+    pdaCurrentState=t.to;
+    stepNum++;
+    addPDAHistory(stepNum,stateMap[pdaCurrentState]?.name,ch||'ε',[...pdaStack],action.join(', '));
+    renderPDAStack();
+    renderPDATape(inp);
+    pdaPos=pos;
+
+    // highlight current state in PDA canvas
+    document.querySelectorAll('#pda-state-layer [data-state-id]').forEach(el=>{
+      el.classList.remove('current','accept-glow');
+      if(parseInt(el.getAttribute('data-state-id'))===pdaCurrentState) el.classList.add('current');
+    });
+
+    if(pos>=inp.length&&!t.push&&!findTrans(pdaCurrentState,'ε',pdaStack[pdaStack.length-1]||'')){
+      clearInterval(timer);
+      const acc=pdaStates.find(s=>s.id===pdaCurrentState)?.isAccept;
+      const bar=document.getElementById('pda-result-bar');
+      bar.innerHTML=`<span class="result-badge ${acc?'result-accept':'result-reject'}">${acc?'ACCEPT':'REJECT'}</span><span class="result-text">"${inp}" ${acc?'accepted ✓':'rejected ✗'}</span>`;
+    }
+  },400);
+}
+
+let pdaStepTimer=null, pdaStepState=null;
+function stepPDA() {
+  const inp=document.getElementById('pda-input').value;
+  if(!pdaStepState) {
+    resetPDA(); pdaInput=inp;
+    renderPDATape(inp);
+    pdaStepState={pos:0, curr:pdaStates.find(s=>s.isStart)?.id, stepNum:0};
+  }
+  const {pos,curr,stepNum}=pdaStepState;
+  const stateMap={};
+  pdaStates.forEach(s=>stateMap[s.id]=s);
+  const ch=pos<inp.length?inp[pos]:null;
+  const stackTop=pdaStack.length?pdaStack[pdaStack.length-1]:'';
+  const findT=(sid,sym,top)=>pdaTransitions.find(t=>t.from===sid&&(t.symbol===sym||t.symbol==='ε')&&(t.pop===''||t.pop===top));
+  let t=ch?findT(curr,ch,stackTop):null;
+  if(!t) t=findT(curr,'ε',stackTop);
+  if(!t){
+    const acc=pdaStates.find(s=>s.id===curr)?.isAccept;
+    document.getElementById('pda-result-bar').innerHTML=`<span class="result-badge ${acc?'result-accept':'result-reject'}">${acc?'ACCEPT':'REJECT'}</span><span class="result-text">No more transitions.</span>`;
+    pdaStepState=null; return;
+  }
+  let newPos=pos; const action=[];
+  if(t.symbol!=='ε'){newPos++;action.push(`read '${t.symbol}'`);}
+  if(t.pop&&pdaStack.length){pdaStack.pop();action.push(`pop '${t.pop}'`);}
+  if(t.push){t.push.split('').forEach(c=>pdaStack.push(c));action.push(`push '${t.push}'`);}
+  pdaStepState={pos:newPos,curr:t.to,stepNum:stepNum+1};
+  pdaCurrentState=t.to; pdaPos=newPos;
+  addPDAHistory(stepNum+1,stateMap[t.to]?.name,ch||'ε',[...pdaStack],action.join(', '));
+  renderPDAStack(); renderPDATape(inp);
+}
+
+// ─── Bootstrap ───
+loadExample('dfa');
+</script>
+</body>
+</html>
